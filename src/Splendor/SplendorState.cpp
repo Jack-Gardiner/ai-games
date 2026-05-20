@@ -51,8 +51,9 @@ SplendorState::SplendorState(int playerCount) : State(playerCount){
         playerPoints.push_back(0);
     }
 }
+/*
 SplendorState::SplendorState(const SplendorState& other) : State(other.playerCount){
-    
+     
     SplendorState *ret = new SplendorState(playerCount);
     ret-> shopCards = vcopy(shopCards); // IMPLEMENT devcard copy compatability with vcopy
     // replace copy functions with copy constructors.
@@ -66,7 +67,7 @@ SplendorState::SplendorState(const SplendorState& other) : State(other.playerCou
     ret->playerPoints = vcopy(playerPoints);
     ret->deckCards = vcopy(deckCards);
     return ret;
-}
+}*/
 bool SplendorState::has_won(int playerNum){
     return playerPoints[playerNum] >= pointsToWin;
 }

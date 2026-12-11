@@ -1,0 +1,7 @@
+
+If:
+  PathMatch: [.*\.cpp, .*\.hpp, .*\.h]
+CompileFlags:
+  Add:
+    - -xc++
+    - -std=c++17

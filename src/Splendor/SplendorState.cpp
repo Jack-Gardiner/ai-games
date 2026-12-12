@@ -17,17 +17,19 @@ SplendorState::SplendorState(int playerCount) : State(playerCount){
     for(int i = 0; i < deckCards.size();i++){
         shopCards.push_back(vector<devCard>());
     }
+    cout << "TESTING SHOP CARDS__" << endl;
     for(int i = 0; i < 4; i++){
-
+        for(int j = 0; j < shopCards.size(); j++){
+            shopCards[j];
+        }
         for(int j = 0; j < deckCards.size(); j++){
             shopCards[j].push_back(deckCards[j][deckCards[j].size() - 1 - i]);
-            
         }
         for(int j = 0; j < deckCards.size(); j++){
             deckCards[j].pop_back();
         }
     }
-    
+
     vector <vector<int>> nobleCopy = nobles;
     std::shuffle(std::begin(nobleCopy), std::end(nobleCopy), rng);
     unclaimedNobles = std::vector(nobleCopy.begin(), nobleCopy.begin() + playerCount + 1);
@@ -37,7 +39,7 @@ SplendorState::SplendorState(int playerCount) : State(playerCount){
     playerDiscounts = vector<vector<int>>();
     playerAssets = vector<vector<devCard>>();
     playerNobles = vector<vector<noble>>();
-    
+
     for(int i = 0; i < playerCount; i++){
         playerAssets.push_back(vector<devCard>());
         playerBalance.push_back({0,0,0,0,0,0});
@@ -53,7 +55,7 @@ SplendorState::SplendorState(int playerCount) : State(playerCount){
 }
 /*
 SplendorState::SplendorState(const SplendorState& other) : State(other.playerCount){
-     
+
     SplendorState *ret = new SplendorState(playerCount);
     ret-> shopCards = vcopy(shopCards); // IMPLEMENT devcard copy compatability with vcopy
     // replace copy functions with copy constructors.
@@ -98,7 +100,7 @@ bool SplendorState::is_valid_move(std::string move){
             int reserve_index = atoi(splits[1].c_str());
             target_cardp =  &(playerReserves[currentTurn][reserve_index]);
         }
-        
+
         gemlist = splitint(splits[2],",");
         devCard target_card = *target_cardp;
         int gold_sum = 0;
@@ -123,9 +125,9 @@ bool SplendorState::is_valid_move(std::string move){
         vector<int> discardlist = splitint(splits[2],",");
         int discard_sum = 0;
         int PlayerBalanceSum = std::accumulate(playerBalance[currentTurn].begin(),playerBalance[currentTurn].end(),0);
-        
+
         for(int i = 0; i < discardlist.size(); i++){
-            
+
             discard_sum += discardlist[i];
             int take = 0;
             if(i == GOLD && (shopGems[GOLD] > 0)){
@@ -135,7 +137,7 @@ bool SplendorState::is_valid_move(std::string move){
                 cout << "Bad move: trying to discard gems the player doesn't have!" << endl;
                 return false;
             }
-            
+
         }
         if (PlayerBalanceSum + (shopGems[GOLD] > 0) - discard_sum > 10){
             cout << "Bad move: Can't keep more than 10 gems" << endl;
@@ -197,7 +199,7 @@ bool SplendorState::is_valid_move(std::string move){
                 cout << "bad move: can't discard more gems than is owned. for colour:" << (devColour)i << endl;
                 return false;
             }
-            
+
         }
         if(playerSum + sum - discardSum > 10){
             cout << "bad move: can't end with more than 10 gems" << endl;
@@ -205,12 +207,12 @@ bool SplendorState::is_valid_move(std::string move){
         }
         if(!((sum == 2 && max == 2) || (sum == 3 && max == 1))){
             cout << "bad move: taking the incorrect amount of gems. Max: " << max << " Sum: " << sum  << endl;
-
             return false;
         }
-        return (sum == 2 && max == 2) || (sum == 3 && max == 1); 
     }
     int targetNobleIndex = atoi(splits[splits.size()-1].c_str());
+    cout << targetNobleIndex << endl;
+    cout << "NOBLER" << endl;
     if(targetNobleIndex >= 0){
         if(targetNobleIndex >= unclaimedNobles.size()){
             cout << "bad move: incorrect noble targetting" << endl;
@@ -242,7 +244,7 @@ bool SplendorState::apply_move(std::string move){
     cout << "Valid move!" << endl;
     // Move format is one of:
     // b <shop card coords> <list of gems to use gold instead of> <noble choice>? (buy shop card at coord)
-    // r <shop card coords> <list of gems to discard> <noble choice>? (reserve shop card at coord) 
+    // r <shop card coords> <list of gems to discard> <noble choice>? (reserve shop card at coord)
     // br <reserve card coords> <list of gems to use gold instead of> <noble choice>?
     // t <list of gems to take from stockpile> <list of gems to discard> <noble choice>?
     // we assume all players know the rules.
@@ -263,14 +265,22 @@ bool SplendorState::apply_move(std::string move){
         if(move_type == "b"){
             vector<int> buy_row_col = splitint(splits[1],",");
             int buy_row = buy_row_col[0];
+            cout << buy_row << endl;
             int buy_col = buy_row_col[1];
-            target_cardp = &(shopCards[buy_row][buy_col]);
+            cout << buy_col << endl;
 
+            target_cardp = &(shopCards[buy_row][buy_col]);
+            cout << "tt" << endl;
             shopCards[buy_row].erase(shopCards[buy_row].begin() + buy_col);
-            if(deckCards[buy_col].size() > 0){
-                devCard deckCard = deckCards[buy_col][deckCards[buy_col].size() - 1];
-                shopCards[buy_col].push_back(deckCard);
-                deckCards[buy_col].pop_back();
+            cout << "ttt" << endl;
+            if(deckCards[buy_row].size() > 0){
+                cout << deckCards[buy_row].size() << endl;
+                devCard deckCard = deckCards[buy_row][deckCards[buy_row].size() - 1];
+                cout << "tttt" << endl;
+                shopCards[buy_row].push_back(deckCard);
+                cout << "tttt" << endl;
+                deckCards[buy_row].pop_back();
+                cout << "tttt" << endl;
             }
         }
         // take card from reserves
@@ -292,7 +302,7 @@ bool SplendorState::apply_move(std::string move){
         playerBalance[currentTurn][GOLD] -= gold_sum;
         playerAssets[currentTurn].push_back(target_card);
         playerDiscounts[currentTurn][target_card.colour] += 1;
-        
+
     }
     if(move_type == "r"){
         // take card from shop
@@ -319,9 +329,9 @@ bool SplendorState::apply_move(std::string move){
         vector<int> gemlist = splitint(splits[1],",");
         vector<int> discardlist = splitint(splits[2],",");
         for(int i = 0; i < playerBalance[currentTurn].size(); i++){
-            int take = gemlist[i]; 
+            int take = gemlist[i];
             int discard = discardlist[i];
-            
+
             shopGems[i] -= take - discard;
             playerBalance[currentTurn][i] += take - discard;
         }
@@ -349,7 +359,7 @@ bool SplendorState::apply_move(std::string move){
     currentTurn = (currentTurn + 1) % playerCount;
     return true;
 }
-// TODO: display (done), get_board, and clone.
+// TODO: display (done), get_board, and clone (done).
 
 std::string SplendorState::display(){
     string ret = "";
@@ -366,15 +376,8 @@ std::string SplendorState::display(){
         ret += "Reserved cards: \n";
         for(int j = 0; j < playerReserves[i].size();j++){
             devCard reserve = playerReserves[i][j];
-            for(int col = 0; col < colourCount; col++){
-                if(col > 0){
-                    ret += ",";
-                }
-                ret += std::to_string(reserve.get_cost((devColour)(col)));
-            }
-            ret +=  " " + std::to_string(reserve.colour) + "," + std::to_string(reserve.points);
             ret += "\n";
-            
+            ret += "|-" + reserve.toString() + "\n";
         }
         ret += "Balance: \n";
         for(int col = 0; col < playerBalance[i].size(); col++){
@@ -387,8 +390,8 @@ std::string SplendorState::display(){
         ret += "Noble count: " + std::to_string(playerNobles[i].size()) + "\n";
         ret += "\n";
     }
-    
-    
+
+
     ret.append("Current Shop: --------------- \n");
     ret += "shop gems: ";
     for(int i = 0; i < shopGems.size(); i++){
@@ -397,24 +400,13 @@ std::string SplendorState::display(){
     ret += "\n";
     for(int i = 0; i < shopCards.size();i++){
         ret +=  "shop " + std::to_string(i) + ":\n";
-        
+
         for(int j = 0; j < shopCards[i].size();j++){
-            ret += "(";
-            ret += "cost:(";
-            devCard shopCard = shopCards[i][j];
-            for(int col = 0; col < colourCount; col++){
-                if(col > 0){
-                    ret += ",";
-                }
-                ret += std::to_string(shopCard.get_cost((devColour)(col)));
-            }
-            ret += "), colour: ";
-            ret += to_string(shopCard.colour);
-            ret += ", points: " + to_string(shopCard.points) + ") | ";
+            ret += shopCards[i][j].toString() + "\n";
         }
         ret += "\n";
     }
-    
+
     ret.append("Remaining Nobles: --------------- \n");
     for(int i = 0; i < unclaimedNobles.size();i++){
         noble nob = unclaimedNobles[i];
@@ -432,9 +424,9 @@ std::string SplendorState::display(){
     return ret;
 }
 
-// needs debugging
+// needs debugging (done)
 SplendorState *SplendorState::clone(){
-    
+
     SplendorState *ret = new SplendorState(playerCount);
     ret-> shopCards = vcopy(shopCards); // IMPLEMENT devcard copy compatability with vcopy
     // replace copy functions with copy constructors.

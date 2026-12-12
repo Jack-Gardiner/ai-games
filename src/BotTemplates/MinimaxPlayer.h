@@ -1,4 +1,3 @@
-
 #pragma once
 #include "../Player.h"
 #include "../common_includes.h"
@@ -7,7 +6,7 @@
 #include <cmath>
 template <typename T>
 class MinimaxPlayer : public Player{
-    public: 
+    public:
         MinimaxPlayer(int player_num, int minimax_depth) : Player(player_num){
             searchDepth = minimax_depth;
             cout << "init MiniMax #" << player_num << "\n";
@@ -36,7 +35,7 @@ class MinimaxPlayer : public Player{
             return best_move;
         }
     protected:
-        
+
         int* player_turn_order;
         int searchDepth;
         T *currentState;
@@ -62,12 +61,12 @@ class MinimaxPlayer : public Player{
             vector<float> best_eval_vec;
             for(int i = 0; i < possible_moves.size(); i++){
                 string m = possible_moves[i];
-                
+
                 T *nextState = state->clone();
-                nextState->apply_move(m); 
-                
+                nextState->apply_move(m);
+
                 auto [move_after, eval_vec] = get_best_move(nextState, depth-1,ddown + 1);
-                
+
                 float eval = combine_evals(eval_vec, currTurn);
                 if(ddown == 0){
                     //cout << "Move: " << m << "\n";
@@ -85,7 +84,7 @@ class MinimaxPlayer : public Player{
                     best_move = m;
                     best_eval_vec = eval_vec;
                 }
-                
+
             }
             if (possible_moves.size() == 0){
                 vector<float> ret_eval_vec;
@@ -113,5 +112,5 @@ class MinimaxPlayer : public Player{
             }
             return our_eval - enemy_eval/sqrt(eval_vec.size() - 1);
         }
-        
+
 };

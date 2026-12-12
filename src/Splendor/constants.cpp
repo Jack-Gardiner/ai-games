@@ -6,20 +6,20 @@ int maxGemCount = 10;
 std::vector<int> maxGems = {7,7,7,7,7,5}; // Red,Blue,Green, Black, White, Gold.
 int colourCount = 5;
 
-std::vector<devCard> commonDevs = 
+std::vector<devCard> commonDevs =
 {devCard(RED,1,1,1,1,1,0),devCard(RED,0,0,0,1,1,1),devCard(BLUE,1,2,1,2,1,0),
 devCard(RED,1,1,1,1,1,0),devCard(RED,0,0,0,1,1,1),devCard(BLUE,1,2,1,2,1,0),
 devCard(RED,1,1,1,1,1,0),devCard(RED,0,0,0,1,1,1),devCard(BLUE,1,2,1,2,1,0),
 devCard(RED,1,1,1,1,1,0),devCard(RED,0,0,0,1,1,1),devCard(BLUE,1,2,1,2,1,0),
 devCard(RED,1,1,1,1,1,0),devCard(RED,0,0,0,1,1,1),devCard(BLUE,1,2,1,2,1,0),
 devCard(RED,1,1,1,1,1,0),devCard(RED,0,0,0,1,1,1),devCard(BLUE,1,2,1,2,1,0),};
-std::vector<devCard> rareDevs = 
+std::vector<devCard> rareDevs =
 {devCard(WHITE,3,3,3,1,1,0),devCard(BLUE,0,0,0,1,1,1),devCard(GREEN,1,2,1,2,1,0),
 devCard(WHITE,3,3,3,1,1,0),devCard(BLUE,0,0,0,1,1,1),devCard(GREEN,1,2,1,2,1,0),
 devCard(WHITE,3,3,3,1,1,0),devCard(BLUE,0,0,0,1,1,1),devCard(GREEN,1,2,1,2,1,0),
 devCard(WHITE,3,3,3,1,1,0),devCard(BLUE,0,0,0,1,1,1),devCard(GREEN,1,2,1,2,1,0),
 devCard(WHITE,3,3,3,1,1,0),devCard(BLUE,0,0,0,1,1,1),devCard(GREEN,1,2,1,2,1,0),};
-std::vector<devCard> epicDevs = 
+std::vector<devCard> epicDevs =
 {devCard(GREEN,5,1,1,1,1,0),devCard(WHITE,0,0,0,1,1,1),devCard(BLACK,1,2,1,2,1,0),
 devCard(GREEN,4,1,1,1,1,0),devCard(WHITE,0,0,0,1,1,1),devCard(BLACK,1,2,1,2,1,0),
 devCard(GREEN,7,1,1,1,1,0),devCard(WHITE,0,0,0,1,1,1),devCard(BLACK,1,2,1,2,1,0),
@@ -41,4 +41,19 @@ devCard::devCard(const devCard& other) : devCard(other.colour,other.points,other
                                                 ,other.get_cost(BLUE),other.get_cost(GREEN),other.get_cost(BLACK)
                                                 ,other.get_cost(WHITE)){
 
+}
+string devCard::toString(){
+    string ret = "";
+    ret += "(";
+    ret += "cost:(";
+    for(int col = 0; col < colourCount; col++){
+        if(col > 0){
+            ret += ",";
+        }
+        ret += std::to_string(get_cost((devColour)(col)));
+    }
+    ret += "), colour: ";
+    ret += to_string(colour);
+    ret += ", points: " + to_string(points) + ")";
+    return ret;
 }

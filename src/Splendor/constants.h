@@ -27,6 +27,7 @@ public:
     devCard(devColour newcolour,int newpoints, int rCost,int bCost,int gCost,int blCost,int wCost);
     devCard(const devCard& other);
     int get_cost(devColour) const;
+    string toString();
 };
 
 extern std::vector<devCard> commonDevs;

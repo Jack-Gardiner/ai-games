@@ -1,5 +1,5 @@
 # Pre-compiler and Compiler flags
-CXX_FLAGS := -Wall -Wextra -std=c++17 -ggdb -Wno-sign-compare
+CXX_FLAGS := -Wall -Wextra -std=c++17 -ggdb -Wno-sign-compare -fsanitize=address -fno-omit-frame-pointer -O0
 PRE_FLAGS := -MMD -MP
 
 # Project directory structure
@@ -15,11 +15,11 @@ BUILD := build
 
 # Library search directories and flags
 EXT_LIB :=
-LDFLAGS :=
+LDFLAGS := -fsanitize=address
 LDPATHS := $(addprefix -L,$(LIB) $(EXT_LIB))
 
 # Include directories
-INC_DIRS := $(INC) $(shell find $(SRC) -type d) 
+INC_DIRS := $(INC) $(shell find $(SRC) -type d)
 INC_FLAGS := $(addprefix -I,$(INC_DIRS))
 
 # Construct build output and dependency filenames

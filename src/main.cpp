@@ -86,6 +86,11 @@ int main(){
     testState->apply_move(next_move);
     cout <<"current state:" << endl << testState->display() << endl;
     cout <<"Game result:" << endl << testState->game_result() << endl;
+    next_move = "r 0,3 0,0,0,0,0 -1";
+    cout << "Applying move 7!" << endl;
+    testState->apply_move(next_move);
+    cout <<"current state:" << endl << testState->display() << endl;
+    cout <<"Game result:" << endl << testState->game_result() << endl;
     //Currently working on testing apply_move. after this, get_board needs to be written, maybe after player classes.
 
     /*

@@ -104,7 +104,7 @@ bool SplendorState::is_valid_move(std::string move){
         gemlist = splitint(splits[2],",");
         devCard target_card = *target_cardp;
         int gold_sum = 0;
-        for(int i = 0; i < playerBalance[currentTurn].size(); i++){
+        for(int i = 0; i < colourCount; i++){
             int goldUseCount = gemlist[i];
             if(target_card.get_cost((devColour)i) > playerBalance[currentTurn][i] + goldUseCount + playerDiscounts[currentTurn][i]){
                 // Too expensive.
@@ -234,6 +234,18 @@ bool SplendorState::is_valid_move(std::string move){
     return true;
 }
 
+devCard SplendorState::shop_take(int row, int col){
+    devCard taken_card = shopCards[row][col];
+    shopCards[row].erase(shopCards[row].begin() + col);
+    if(deckCards[row].size() > 0){
+        cout << deckCards[row].size() << endl;
+        devCard deckCard = deckCards[row][deckCards[row].size() - 1];
+        shopCards[row].push_back(deckCard);
+        deckCards[row].pop_back();
+    }
+    cout << taken_card.toString() << endl;
+    return taken_card;
+}
 // TODO:
 // DEBUG IsValid/Apply move
 bool SplendorState::apply_move(std::string move){
@@ -269,41 +281,45 @@ bool SplendorState::apply_move(std::string move){
             int buy_col = buy_row_col[1];
             cout << buy_col << endl;
 
-            target_cardp = &(shopCards[buy_row][buy_col]);
-            cout << "tt" << endl;
-            shopCards[buy_row].erase(shopCards[buy_row].begin() + buy_col);
-            cout << "ttt" << endl;
-            if(deckCards[buy_row].size() > 0){
-                cout << deckCards[buy_row].size() << endl;
-                devCard deckCard = deckCards[buy_row][deckCards[buy_row].size() - 1];
-                cout << "tttt" << endl;
-                shopCards[buy_row].push_back(deckCard);
-                cout << "tttt" << endl;
-                deckCards[buy_row].pop_back();
-                cout << "tttt" << endl;
-            }
+            target_cardp = new devCard(shopCards[buy_row][buy_col]);
+            shop_take(buy_row, buy_col);
+
         }
+        cout << "worked!1" << endl;
+        //free(target_cardp);
+        cout << "worked!" << endl;
         // take card from reserves
         if(move_type == "br"){
             int reserve_index = atoi(splits[1].c_str());
-            target_cardp =  &(playerReserves[currentTurn][reserve_index]);
+            target_cardp =  new devCard(playerReserves[currentTurn][reserve_index]);
             playerReserves[currentTurn].erase(playerReserves[currentTurn].begin() + reserve_index);
         }
-        devCard target_card = *target_cardp;
+        cout << "premalloc" << endl;
+        devCard target_card = devCard(*target_cardp);
+        free(target_cardp);
         vector<int> gemlist = splitint(splits[2],",");
         // lose gems from bought card
         int gold_sum = 0;
-        for(int i = 0; i < playerBalance[currentTurn].size(); i++){
+        for(int i = 0; i < colourCount; i++){
             int goldUseCount = gemlist[i];
             playerBalance[currentTurn][i] -= target_card.get_cost((devColour)i) - goldUseCount - playerDiscounts[currentTurn][i];
             gold_sum += goldUseCount;
         }
+        cout << "premalloc2" << endl;
         // lose gold from buying card, and get card.
         playerBalance[currentTurn][GOLD] -= gold_sum;
         playerAssets[currentTurn].push_back(target_card);
         playerDiscounts[currentTurn][target_card.colour] += 1;
+        cout << "premalloc555" << endl;
+
+        // Explicitly destroy target_card to test
+
+        cout << target_card.get_cost(BLACK) << endl;
+        cout << target_card.toString() << endl;
 
     }
+
+    cout << "premalloc55" << endl;
     if(move_type == "r"){
         // take card from shop
         vector<int> buy_row_col = splitint(splits[1],",");
@@ -324,6 +340,8 @@ bool SplendorState::apply_move(std::string move){
         }
 
     }
+
+    cout << "premalloc44" << endl;
     if(move_type == "t"){
         // take and discard gems
         vector<int> gemlist = splitint(splits[1],",");
@@ -336,6 +354,8 @@ bool SplendorState::apply_move(std::string move){
             playerBalance[currentTurn][i] += take - discard;
         }
     }
+
+    cout << "premalloc4" << endl;
     // check nobles
     for(int i = 0; i < unclaimedNobles.size();i++){
         noble uNoble = unclaimedNobles[i];
@@ -357,6 +377,9 @@ bool SplendorState::apply_move(std::string move){
         }
     }
     currentTurn = (currentTurn + 1) % playerCount;
+
+    cout << "premallo44c" << endl;
+
     return true;
 }
 // TODO: display (done), get_board, and clone (done).

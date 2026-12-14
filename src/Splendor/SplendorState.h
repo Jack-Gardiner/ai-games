@@ -22,4 +22,5 @@ class SplendorState : public State{
         SplendorState* clone();
     protected:
         virtual bool is_valid_move(std::string move);
+        virtual devCard shop_take(int row, int col);
 };
